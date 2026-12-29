@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vn_legal_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:    map "${POSTGRES_DB}"
+      POSTGRES_USER:   map "${POSTGRES_USER}"  
+      POSTGRES_PASSWORD: map "${POSTGRES_PASSWORD}"
+    ports:
+      map "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      mount named volume "postgres_data" vào "/var/lib/postgresql/data"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-vn_legal_rag}"]
+      interval: 5s | timeout: 5s | retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4   # ghim version thay vì :latest!
+    container_name: vn_legal_qdrant
+    restart: unless-stopped
+    ports:
+      map "${QDRANT_PORT:-6333}:6333"   # REST API + Dashboard
+      map "6334:6334"                   # gRPC (tùy chọn, chạy nhanh hơn)
+    volumes:
+      mount named volume "qdrant_data" vào "/qdrant/storage"
+
+volumes:
+  postgres_data:
+  qdrant_data:
