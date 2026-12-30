@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VN Legal AI — Hybrid RAG</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --sidebar-bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --user-bubble: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --muted: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.08);
+      --cite-bg: #eef2ff;
+      --cite-text: #4338ca;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --shadow-composer: 0 4px 24px rgba(28, 27, 24, 0.07), 0 1px 3px rgba(28, 27, 24, 0.05);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --sidebar-bg: #0b1120;
+      --surface: #1e293b;
+      --surface-hover: #273449;
+      --user-bubble: #1e293b;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --cite-bg: rgba(99, 102, 241, 0.18);
+      --cite-text: #c7d2fe;
+      --err: #f87171;
+      --err-bg: rgba(220, 38, 38, 0.14);
+      --shadow-composer: 0 6px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 268px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.2s ease, transform 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      border-right: none;
+      overflow: hidden;
+    }
+
+    .sidebar-top {
+      padding: 14px 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 6px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .new-chat-btn {
+      margin: 4px 10px 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .new-chat-btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 18px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .history-item:hover { background: var(--surface-hover); color: var(--text); }
+    .history-item.active { background: var(--surface-hover); color: var(--text); font-weight: 500; }
+
+    .history-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .history-del {
+      opacity: 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .history-item:hover .history-del { opacity: 1; }
+    .history-del:hover { color: var(--err); background: var(--err-bg); }
+
+    .history-empty {
+      padding: 12px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .health-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+
+    .corpus-meta {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+    }
+
+    .topbar {
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .model-badge span.sub {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .docs-link {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .docs-link:hover { background: var(--surface-hover); color: var(--text); }
+
+    /* Messages scroll area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 20px 28px;
+    }
+
+    .thread {
+      max-width: 760px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Claude-like Welcome Screen */
+    .welcome {
+      max-width: 680px;
+      margin: 8vh auto 0;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    .welcome-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 18px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .welcome h1 {
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .welcome p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      text-align: left;
+    }
+
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .prompt-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+    .prompt-card .tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .prompt-card .text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    /* Message rows (ChatGPT / Claude editorial style) */
+    .turn {
+      padding: 14px 0;
+    }
+
+    .turn.user {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .user-pill {
+      max-width: 78%;
+      background: var(--user-bubble);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 18px;
+      border-bottom-right-radius: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .turn.assistant {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .assistant-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .assistant-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .prose {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .prose p { margin-bottom: 10px; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose ul, .prose ol { margin: 8px 0 12px 20px; }
+    .prose li { margin-bottom: 5px; }
+    .prose strong { font-weight: 600; color: var(--text); }
+    .prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: var(--surface-hover);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .prose h3, .prose h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+
+    .cite-chip {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--cite-bg);
+      color: var(--cite-text);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin: 0 1px;
+    }
+
+    .error-box {
+      background: var(--err-bg);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      color: var(--err);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Action bar under assistant message */
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .action-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .mode-tag {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Collapsible sources (Claude artifact / citation drawer style) */
+    details.sources-drawer {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    details.sources-drawer summary {
+      list-style: none;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    details.sources-drawer summary::-webkit-details-marker { display: none; }
+    details.sources-drawer summary:hover { background: var(--surface-hover); }
+
+    .sources-grid {
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .source-card {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .source-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .source-top a {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .source-top a:hover { text-decoration: underline; }
+
+    .source-cites {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Thinking indicator */
+    .thinking {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 4px 0;
+    }
+
+    .pulse-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .pulse-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+    .pulse-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .pulse-dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Floating Composer (Claude / ChatGPT style) */
+    .composer-wrap {
+      padding: 8px 20px 16px;
+      flex-shrink: 0;
+      background: linear-gradient(to top, var(--bg) 75%, transparent);
+    }
+
+    .composer-box {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: var(--shadow-composer);
+      padding: 12px 14px 10px;
+      transition: border-color 0.15s;
+    }
+    .composer-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .composer-box textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.5;
+      resize: none;
+      min-height: 28px;
+      max-height: 180px;
+      outline: none;
+    }
+    .composer-box textarea::placeholder { color: var(--muted); }
+
+    .composer-footer {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .composer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .mode-pills button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-pills button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .mini-select {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+    .mini-select:hover { border-color: var(--border-strong); }
+
+    .send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover:not(:disabled) { background: var(--accent-hover); transform: scale(1.04); }
+    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .disclaimer {
+      max-width: 760px;
+      margin: 8px auto 0;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 30;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
+      }
+      .sidebar.collapsed { transform: translateX(-100%); width: 268px; }
+      .prompt-grid { grid-template-columns: 1fr; }
+      .welcome h1 { font-size: 26px; }
+    }
+
+    /* Logo PNG badge (hiển thị sắc nét ở cả Sáng và Tối) */
+    .brand-mark, .assistant-avatar, .welcome-icon {
+      background: #ffffff !important;
+      border: 1px solid var(--border);
+      display: block;
+      object-fit: contain;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      padding: 2px;
+      border-radius: 8px;
+    }
+    .assistant-avatar {
+      width: 30px;
+      height: 30px;
+      padding: 2px;
+      border-radius: 8px;
+    }
+    .welcome-icon {
+      width: 72px;
+      height: 72px;
+      padding: 6px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <img class="brand-mark" src="/static/logo.png" alt="VN Legal AI" />
+          <div class="brand-name">VN Legal AI</div>
+        </div>
+        <button class="icon-btn" id="closeSidebarBtn" title="Thu gọn thanh bên" aria-label="Thu gọn thanh bên">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Cuộc trò chuyện mới
+      </button>
+
+      <div class="sidebar-section-label">Gần đây</div>
+      <div class="history-list" id="historyList"></div>
+
+      <div class="sidebar-footer">
+        <div class="health-row">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Đang kiểm tra hệ thống...</span>
+        </div>
+        <div class="corpus-meta">Kho dữ liệu: 91/2025/QH15 · 356/2025/NĐ-CP · 116/2025/QH15</div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="openSidebarBtn" title="Mở thanh bên" aria-label="Mở thanh bên" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
+          <div class="model-badge">
+            VN Legal RAG <span class="sub">· Gemini + RRF</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a class="docs-link" href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
+          <button class="icon-btn" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
+            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="scroll-area" id="scrollArea">
+        <div class="thread" id="thread"></div>
+      </main>
+
+      <div class="composer-wrap">
+        <form class="composer-box" id="askForm">
+          <textarea id="queryInput" rows="1" maxlength="500" placeholder="Hỏi bất kỳ điều gì về Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng..."></textarea>
+          <div class="composer-footer">
+            <div class="composer-controls">
+              <div class="mode-pills" id="modePills" role="group" aria-label="Chế độ tìm kiếm">
+                <button type="button" data-mode="hybrid" class="active">Hybrid</button>
+                <button type="button" data-mode="vector">Vector</button>
+                <button type="button" data-mode="keyword">Keyword</button>
+              </div>
+              <select class="mini-select" id="docType" aria-label="Loại văn bản">
+                <option value="">Tất cả văn bản</option>
+                <option value="Luật">Chỉ Luật</option>
+                <option value="Nghị định">Chỉ Nghị định</option>
+              </select>
+              <select class="mini-select" id="topArticles" aria-label="Số Điều luật">
+                <option value="3">Top 3 Điều</option>
+                <option value="5" selected>Top 5 Điều</option>
+                <option value="8">Top 8 Điều</option>
+              </select>
+            </div>
+            <button type="submit" class="send-btn" id="sendBtn" disabled title="Gửi (Enter)" aria-label="Gửi câu hỏi">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+            </button>
+          </div>
+        </form>
+        <div class="disclaimer">Trợ lý chỉ trả lời theo văn bản gốc trong kho dữ liệu và luôn đính kèm căn cứ Điều/Khoản.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vn_legal_rag_chats_v1";
+    const THEME_KEY = "vn_legal_rag_theme";
+
+    const SUGGESTIONS = [
+      { tag: "Định nghĩa", text: "Dữ liệu cá nhân nhạy cảm là gì?" },
+      { tag: "An ninh mạng", text: "Luật An ninh mạng 116/2025/QH15 quy định trách nhiệm của Bộ Công an như thế nào?" },
+      { tag: "Chuyển dữ liệu", text: "Khi nào tổ chức được chuyển dữ liệu cá nhân xuyên biên giới?" },
+      { tag: "Quyền chủ thể", text: "Chủ thể dữ liệu cá nhân có những quyền gì theo Luật 91/2025/QH15?" },
+    ];
+
+    const state = {
+      mode: "hybrid",
+      busy: false,
+      chats: loadChats(),
+      activeId: null,
+    };
+
+    const sidebar = document.getElementById("sidebar");
+    const openSidebarBtn = document.getElementById("openSidebarBtn");
+    const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const historyList = document.getElementById("historyList");
+    const scrollArea = document.getElementById("scrollArea");
+    const thread = document.getElementById("thread");
+    const askForm = document.getElementById("askForm");
+    const queryInput = document.getElementById("queryInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const docTypeEl = document.getElementById("docType");
+    const topArticlesEl = document.getElementById("topArticles");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const themeBtn = document.getElementById("themeBtn");
+
+    function loadChats() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveChats() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.chats.slice(0, 30)));
+    }
+
+    function getActiveChat() {
+      return state.chats.find((c) => c.id === state.activeId) || null;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderMarkdownSafe(text) {
+      const escaped = escapeHtml(text || "");
+      const lines = escaped.split("\n");
+      const out = [];
+      let inList = false;
+
+      const formatInline = (s) =>
+        s
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[((?:\d+\/\d+\/[A-ZĐ-]+|Điều\s+\d+)[^\]]*)\]/gi, '<span class="cite-chip">$1</span>');
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) {
+          if (inList) { out.push("</ul>"); inList = false; }
+          continue;
+        }
+        const bullet = line.match(/^[-*•]\s+(.*)$/);
+        if (bullet) {
+          if (!inList) { out.push("<ul>"); inList = true; }
+          out.push(`<li>${formatInline(bullet[1])}</li>`);
+          continue;
+        }
+        if (inList) { out.push("</ul>"); inList = false; }
+
+        const h = line.match(/^#{1,4}\s+(.*)$/);
+        if (h) {
+          out.push(`<h4>${formatInline(h[1])}</h4>`);
+        } else {
+          out.push(`<p>${formatInline(line)}</p>`);
+        }
+      }
+      if (inList) out.push("</ul>");
+      return out.join("");
+    }
+
+    function scrollToBottom() {
+      scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+
+    function renderSidebar() {
+      historyList.innerHTML = "";
+      if (state.chats.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "Chưa có cuộc trò chuyện nào.";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      for (const chat of state.chats) {
+        const item = document.createElement("div");
+        item.className = "history-item" + (chat.id === state.activeId ? " active" : "");
+
+        const title = document.createElement("span");
+        title.className = "history-title";
+        title.textContent = chat.title;
+        item.appendChild(title);
+
+        const del = document.createElement("button");
+        del.className = "history-del";
+        del.type = "button";
+        del.title = "Xóa";
+        del.textContent = "×";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.chats = state.chats.filter((c) => c.id !== chat.id);
+          if (state.activeId === chat.id) state.activeId = null;
+          saveChats();
+          renderSidebar();
+          renderThread();
+        });
+        item.appendChild(del);
+
+        item.addEventListener("click", () => {
+          state.activeId = chat.id;
+          renderSidebar();
+          renderThread();
+          if (window.innerWidth <= 768) toggleSidebar(true);
+        });
+        historyList.appendChild(item);
+      }
+    }
+
+    function renderWelcome() {
+      const wrap = document.createElement("div");
+      wrap.className = "welcome";
+      wrap.innerHTML = `
+        <img class="welcome-icon" src="/static/logo.png" alt="" />
+        <h1>Bạn cần tra cứu quy định nào?</h1>
+        <p>Kết hợp tìm kiếm từ khóa PostgreSQL FTS và ngữ nghĩa Qdrant Vector qua RRF — câu trả lời luôn bám sát văn bản gốc và đính kèm Điều/Khoản.</p>
+      `;
+
+      const grid = document.createElement("div");
+      grid.className = "prompt-grid";
+      for (const s of SUGGESTIONS) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "prompt-card";
+        card.innerHTML = `<div class="tag">${escapeHtml(s.tag)}</div><div class="text">${escapeHtml(s.text)}</div>`;
+        card.addEventListener("click", () => submitQuery(s.text));
+        grid.appendChild(card);
+      }
+      wrap.appendChild(grid);
+      thread.appendChild(wrap);
+    }
+
+    function buildTurnElement(msg) {
+      const turn = document.createElement("div");
+      if (msg.role === "user") {
+        turn.className = "turn user";
+        const pill = document.createElement("div");
+        pill.className = "user-pill";
+        pill.textContent = msg.content;
+        turn.appendChild(pill);
+        return turn;
+      }
+
+      turn.className = "turn assistant";
+      const avatar = document.createElement("img");
+      avatar.className = "assistant-avatar";
+      avatar.src = "/static/logo.png";
+      avatar.alt = "";
+
+      const body = document.createElement("div");
+      body.className = "assistant-body";
+
+      if (msg.loading) {
+        body.innerHTML = '<div class="thinking"><span class="pulse-dots"><span></span><span></span><span></span></span><span>Đang truy xuất văn bản luật và tổng hợp...</span></div>';
+      } else if (msg.error) {
+        const errBox = document.createElement("div");
+        errBox.className = "error-box";
+        errBox.textContent = msg.error;
+        body.appendChild(errBox);
+      } else {
+        const prose = document.createElement("div");
+        prose.className = "prose";
+        prose.innerHTML = renderMarkdownSafe(msg.content);
+        body.appendChild(prose);
+
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "action-btn";
+        copyBtn.textContent = "Sao chép";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(msg.content);
+            copyBtn.textContent = "Đã sao chép ✓";
+            setTimeout(() => (copyBtn.textContent = "Sao chép"), 1600);
+          } catch {}
+        });
+        actions.appendChild(copyBtn);
+
+        if (msg.mode) {
+          const modeTag = document.createElement("span");
+          modeTag.className = "mode-tag";
+          modeTag.textContent = msg.mode;
+          actions.appendChild(modeTag);
+        }
+
+        if (typeof msg.latency_ms === "number") {
+          const lat = document.createElement("span");
+          lat.textContent = `${(msg.latency_ms / 1000).toFixed(2)}s`;
+          actions.appendChild(lat);
+        }
+        body.appendChild(actions);
+
+        if (Array.isArray(msg.sources) && msg.sources.length > 0) {
+          const drawer = document.createElement("details");
+          drawer.className = "sources-drawer";
+          const summary = document.createElement("summary");
+          summary.innerHTML = `<span>Nguồn trích dẫn (${msg.sources.length} Điều luật)</span><span>▾</span>`;
+          drawer.appendChild(summary);
+
+          const grid = document.createElement("div");
+          grid.className = "sources-grid";
+          for (const src of msg.sources) {
+            const card = document.createElement("div");
+            card.className = "source-card";
+            const top = document.createElement("div");
+            top.className = "source-top";
+            const title = document.createElement("span");
+            title.textContent = `${src.doc_number} · ${src.article_number}. ${src.article_title}`;
+            top.appendChild(title);
+
+            if (src.source_url && /^https?:\/\//i.test(src.source_url)) {
+              const a = document.createElement("a");
+              a.href = src.source_url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = "Văn bản gốc ↗";
+              top.appendChild(a);
+            }
+            card.appendChild(top);
+
+            if (src.matched_citations && src.matched_citations.length) {
+              const cites = document.createElement("div");
+              cites.className = "source-cites";
+              cites.textContent = `Khớp tại: ${src.matched_citations.join(" · ")}`;
+              card.appendChild(cites);
+            }
+            grid.appendChild(card);
+          }
+          drawer.appendChild(grid);
+          body.appendChild(drawer);
+        }
+      }
+
+      turn.append(avatar, body);
+      return turn;
+    }
+
+    function renderThread() {
+      thread.innerHTML = "";
+      const chat = getActiveChat();
+      if (!chat || chat.messages.length === 0) {
+        renderWelcome();
+        return;
+      }
+      for (const msg of chat.messages) {
+        thread.appendChild(buildTurnElement(msg));
+      }
+      scrollToBottom();
+    }
+
+    async function submitQuery(rawQuery) {
+      const cleaned = rawQuery.trim();
+      if (state.busy || cleaned.length < 3) return;
+
+      let chat = getActiveChat();
+      if (!chat) {
+        chat = {
+          id: String(Date.now()),
+          title: cleaned.length > 44 ? cleaned.slice(0, 44) + "…" : cleaned,
+          messages: [],
+        };
+        state.chats.unshift(chat);
+        state.activeId = chat.id;
+      }
+
+      chat.messages.push({ role: "user", content: cleaned });
+      const pendingMsg = { role: "assistant", loading: true };
+      chat.messages.push(pendingMsg);
+
+      state.busy = true;
+      queryInput.value = "";
+      autoResize();
+      updateSendState();
+      renderSidebar();
+      renderThread();
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: cleaned,
+            mode: state.mode,
+            top_articles: Number(topArticlesEl.value),
+            doc_type: docTypeEl.value || null,
+          }),
+        });
+        const data = await res.json();
+        delete pendingMsg.loading;
+
+        if (!res.ok) {
+          pendingMsg.error =
+            res.status === 429
+              ? "Gemini API đang chạm giới hạn quota (429). Bạn thử chuyển sang chế độ Keyword hoặc chờ reset quota rồi hỏi lại nhé."
+              : `Lỗi (${res.status}): ${data.detail || "Không thể xử lý câu hỏi."}`;
+        } else {
+          pendingMsg.content = data.answer;
+          pendingMsg.mode = data.mode;
+          pendingMsg.latency_ms = data.latency_ms;
+          pendingMsg.sources = data.sources || [];
+        }
+      } catch (err) {
+        delete pendingMsg.loading;
+        pendingMsg.error = `Không kết nối được server: ${err.message}`;
+      } finally {
+        state.busy = false;
+        saveChats();
+        renderThread();
+        updateSendState();
+        queryInput.focus();
+      }
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        if (data.status === "ok") {
+          statusDot.className = "dot ok";
+          statusText.textContent = `PG OK · Qdrant ${data.qdrant_points} chunks`;
+        } else {
+          statusDot.className = "dot err";
+          statusText.textContent = "Hệ thống gặp sự cố kết nối";
+        }
+      } catch {
+        statusDot.className = "dot err";
+        statusText.textContent = "Mất kết nối API";
+      }
+    }
+
+    function autoResize() {
+      queryInput.style.height = "auto";
+      queryInput.style.height = Math.min(queryInput.scrollHeight, 180) + "px";
+    }
+
+    function updateSendState() {
+      sendBtn.disabled = state.busy || queryInput.value.trim().length < 3;
+    }
+
+    function toggleSidebar(collapse) {
+      sidebar.classList.toggle("collapsed", collapse);
+      openSidebarBtn.style.display = collapse ? "grid" : "none";
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    // Events
+    document.querySelectorAll("#modePills button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modePills button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+      });
+    });
+
+    closeSidebarBtn.addEventListener("click", () => toggleSidebar(true));
+    openSidebarBtn.addEventListener("click", () => toggleSidebar(false));
+    newChatBtn.addEventListener("click", () => {
+      state.activeId = null;
+      renderSidebar();
+      renderThread();
+      queryInput.focus();
+    });
+
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    queryInput.addEventListener("input", () => { autoResize(); updateSendState(); });
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitQuery(queryInput.value);
+      }
+    });
+    askForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitQuery(queryInput.value);
+    });
+
+    // Init
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    if (window.innerWidth <= 768) toggleSidebar(true);
+    renderSidebar();
+    renderThread();
+    updateSendState();
+    checkHealth();
+  </script>
+</body>
+</html>

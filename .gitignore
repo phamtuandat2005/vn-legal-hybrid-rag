@@ -8,9 +8,14 @@ wheels/
 
 # Virtual environments
 .venv
-.env.example
+.env
 .env.*
+!.env.example
 
 # Logs
 logs/
 *.log
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
