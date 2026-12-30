@@ -43,7 +43,7 @@
 ## Kiến trúc hệ thống
 
 <p align="center">
-  <img src="docs/architecture.jpg" alt="Kiến trúc hệ thống VN Legal Hybrid RAG" width="100%" />
+  <img src="docs/architecture.png" alt="Kiến trúc hệ thống VN Legal Hybrid RAG" width="100%" />
 </p>
 
 ---
