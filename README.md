@@ -42,26 +42,9 @@
 
 ## Kiến trúc hệ thống
 
-```mermaid
-flowchart LR
-    subgraph Offline["Pha nạp dữ liệu (Offline)"]
-        A["Công báo / Chính phủ<br/>(HTML & PDF)"] --> B["crawl.py<br/>PyMuPDF + SHA-256"]
-        B --> C["processing.py<br/>Lọc rác + Parent-Child"]
-        C --> D[("PostgreSQL / Supabase<br/>documents · articles · chunks")]
-        D --> E["sync_qdrant.py<br/>gemini-embedding-001 (768d)"]
-        E --> F[("Qdrant Cloud<br/>vn_legal_chunks")]
-    end
-
-    subgraph Online["Pha truy vấn (Online)"]
-        U["User Query"] --> Q1["Postgres FTS<br/>(OR tsquery + ts_rank_cd)"]
-        U --> Q2["Qdrant Vector<br/>(Cosine Similarity)"]
-        Q1 --> R["RRF Fusion<br/>(k = 60)"]
-        Q2 --> R
-        R --> H["Hydrate Điều cha<br/>(JOIN articles + documents)"]
-        H --> G["Gemini 3.5 Flash-Lite<br/>(Trích dẫn & chống bịa)"]
-        G --> O["FastAPI + Chat UI"]
-    end
-```
+<p align="center">
+  <img src="docs/architecture.jpg" alt="Kiến trúc hệ thống VN Legal Hybrid RAG" width="100%" />
+</p>
 
 ---
 
