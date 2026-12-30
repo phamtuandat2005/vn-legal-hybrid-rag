@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VN Legal AI — Hybrid RAG</title>
+  <title>VN Legal AI</title>
   <link rel="icon" type="image/png" href="/static/logo.png" />
   <style>
     :root {
@@ -52,9 +53,14 @@
       --shadow-composer: 0 6px 28px rgba(0, 0, 0, 0.35);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    html, body {
+    html,
+    body {
       height: 100%;
       font-family: var(--font-sans);
       background: var(--bg);
@@ -137,7 +143,11 @@
       flex-shrink: 0;
       transition: background 0.15s, color 0.15s;
     }
-    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
 
     .new-chat-btn {
       margin: 4px 10px 10px;
@@ -154,6 +164,7 @@
       cursor: pointer;
       transition: background 0.15s;
     }
+
     .new-chat-btn:hover {
       background: var(--surface-hover);
     }
@@ -188,8 +199,17 @@
       cursor: pointer;
       transition: background 0.12s;
     }
-    .history-item:hover { background: var(--surface-hover); color: var(--text); }
-    .history-item.active { background: var(--surface-hover); color: var(--text); font-weight: 500; }
+
+    .history-item:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .history-item.active {
+      background: var(--surface-hover);
+      color: var(--text);
+      font-weight: 500;
+    }
 
     .history-title {
       white-space: nowrap;
@@ -209,8 +229,15 @@
       font-size: 14px;
       line-height: 1;
     }
-    .history-item:hover .history-del { opacity: 1; }
-    .history-del:hover { color: var(--err); background: var(--err-bg); }
+
+    .history-item:hover .history-del {
+      opacity: 1;
+    }
+
+    .history-del:hover {
+      color: var(--err);
+      background: var(--err-bg);
+    }
 
     .history-empty {
       padding: 12px 10px;
@@ -241,8 +268,14 @@
       background: var(--warn);
       flex-shrink: 0;
     }
-    .dot.ok { background: var(--ok); }
-    .dot.err { background: var(--err); }
+
+    .dot.ok {
+      background: var(--ok);
+    }
+
+    .dot.err {
+      background: var(--err);
+    }
 
     .corpus-meta {
       font-size: 11px;
@@ -269,7 +302,8 @@
       flex-shrink: 0;
     }
 
-    .topbar-left, .topbar-right {
+    .topbar-left,
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -303,7 +337,11 @@
       border: 1px solid var(--border);
       transition: background 0.15s;
     }
-    .docs-link:hover { background: var(--surface-hover); color: var(--text); }
+
+    .docs-link:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
 
     /* Messages scroll area */
     .scroll-area {
@@ -370,17 +408,20 @@
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s, transform 0.12s;
     }
+
     .prompt-card:hover {
       border-color: var(--border-strong);
       background: var(--surface-hover);
       transform: translateY(-1px);
     }
+
     .prompt-card .tag {
       font-size: 11px;
       font-weight: 600;
       color: var(--accent);
       margin-bottom: 4px;
     }
+
     .prompt-card .text {
       font-size: 13px;
       color: var(--text);
@@ -443,11 +484,28 @@
       word-break: break-word;
     }
 
-    .prose p { margin-bottom: 10px; }
-    .prose p:last-child { margin-bottom: 0; }
-    .prose ul, .prose ol { margin: 8px 0 12px 20px; }
-    .prose li { margin-bottom: 5px; }
-    .prose strong { font-weight: 600; color: var(--text); }
+    .prose p {
+      margin-bottom: 10px;
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose ul,
+    .prose ol {
+      margin: 8px 0 12px 20px;
+    }
+
+    .prose li {
+      margin-bottom: 5px;
+    }
+
+    .prose strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .prose code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
@@ -455,7 +513,9 @@
       padding: 1px 5px;
       border-radius: 5px;
     }
-    .prose h3, .prose h4 {
+
+    .prose h3,
+    .prose h4 {
       font-size: 15px;
       font-weight: 600;
       margin: 12px 0 6px;
@@ -506,7 +566,11 @@
       cursor: pointer;
       transition: background 0.12s, color 0.12s;
     }
-    .action-btn:hover { background: var(--surface-hover); color: var(--text); }
+
+    .action-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
 
     .mode-tag {
       font-size: 11px;
@@ -540,8 +604,14 @@
       justify-content: space-between;
       user-select: none;
     }
-    details.sources-drawer summary::-webkit-details-marker { display: none; }
-    details.sources-drawer summary:hover { background: var(--surface-hover); }
+
+    details.sources-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.sources-drawer summary:hover {
+      background: var(--surface-hover);
+    }
 
     .sources-grid {
       border-top: 1px solid var(--border);
@@ -575,7 +645,10 @@
       text-decoration: none;
       flex-shrink: 0;
     }
-    .source-top a:hover { text-decoration: underline; }
+
+    .source-top a:hover {
+      text-decoration: underline;
+    }
 
     .source-cites {
       margin-top: 4px;
@@ -597,6 +670,7 @@
       display: inline-flex;
       gap: 4px;
     }
+
     .pulse-dots span {
       width: 6px;
       height: 6px;
@@ -604,11 +678,28 @@
       background: var(--accent);
       animation: pulse 1.2s infinite ease-in-out;
     }
-    .pulse-dots span:nth-child(2) { animation-delay: 0.16s; }
-    .pulse-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    .pulse-dots span:nth-child(2) {
+      animation-delay: 0.16s;
+    }
+
+    .pulse-dots span:nth-child(3) {
+      animation-delay: 0.32s;
+    }
+
     @keyframes pulse {
-      0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
-      40% { opacity: 1; transform: scale(1); }
+
+      0%,
+      80%,
+      100% {
+        opacity: 0.25;
+        transform: scale(0.8);
+      }
+
+      40% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
     /* Floating Composer (Claude / ChatGPT style) */
@@ -628,6 +719,7 @@
       padding: 12px 14px 10px;
       transition: border-color 0.15s;
     }
+
     .composer-box:focus-within {
       border-color: var(--accent);
     }
@@ -645,7 +737,10 @@
       max-height: 180px;
       outline: none;
     }
-    .composer-box textarea::placeholder { color: var(--muted); }
+
+    .composer-box textarea::placeholder {
+      color: var(--muted);
+    }
 
     .composer-footer {
       margin-top: 10px;
@@ -682,6 +777,7 @@
       cursor: pointer;
       transition: all 0.15s;
     }
+
     .mode-pills button.active {
       background: var(--surface);
       color: var(--text);
@@ -699,7 +795,10 @@
       outline: none;
       cursor: pointer;
     }
-    .mini-select:hover { border-color: var(--border-strong); }
+
+    .mini-select:hover {
+      border-color: var(--border-strong);
+    }
 
     .send-btn {
       width: 34px;
@@ -714,8 +813,17 @@
       transition: background 0.15s, transform 0.1s;
       flex-shrink: 0;
     }
-    .send-btn:hover:not(:disabled) { background: var(--accent-hover); transform: scale(1.04); }
-    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: scale(1.04);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+    }
 
     .disclaimer {
       max-width: 760px;
@@ -733,30 +841,45 @@
         z-index: 30;
         box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
       }
-      .sidebar.collapsed { transform: translateX(-100%); width: 268px; }
-      .prompt-grid { grid-template-columns: 1fr; }
-      .welcome h1 { font-size: 26px; }
+
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+        width: 268px;
+      }
+
+      .prompt-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome h1 {
+        font-size: 26px;
+      }
     }
 
     /* Logo PNG badge (hiển thị sắc nét ở cả Sáng và Tối) */
-    .brand-mark, .assistant-avatar, .welcome-icon {
+    .brand-mark,
+    .assistant-avatar,
+    .welcome-icon {
       background: #ffffff !important;
       border: 1px solid var(--border);
       display: block;
       object-fit: contain;
     }
+
     .brand-mark {
       width: 30px;
       height: 30px;
       padding: 2px;
       border-radius: 8px;
     }
+
     .assistant-avatar {
       width: 30px;
       height: 30px;
       padding: 2px;
       border-radius: 8px;
     }
+
     .welcome-icon {
       width: 72px;
       height: 72px;
@@ -766,6 +889,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar">
@@ -775,12 +899,20 @@
           <div class="brand-name">VN Legal AI</div>
         </div>
         <button class="icon-btn" id="closeSidebarBtn" title="Thu gọn thanh bên" aria-label="Thu gọn thanh bên">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
         </button>
       </div>
 
       <button class="new-chat-btn" id="newChatBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
         Cuộc trò chuyện mới
       </button>
 
@@ -799,8 +931,13 @@
     <section class="workspace">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="icon-btn" id="openSidebarBtn" title="Mở thanh bên" aria-label="Mở thanh bên" style="display:none;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          <button class="icon-btn" id="openSidebarBtn" title="Mở thanh bên" aria-label="Mở thanh bên"
+            style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
           </button>
           <div class="model-badge">
             VN Legal RAG <span class="sub">· Gemini + RRF</span>
@@ -809,7 +946,10 @@
         <div class="topbar-right">
           <a class="docs-link" href="/docs" target="_blank" rel="noopener">API Docs ↗</a>
           <button class="icon-btn" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
-            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
           </button>
         </div>
       </header>
@@ -820,7 +960,8 @@
 
       <div class="composer-wrap">
         <form class="composer-box" id="askForm">
-          <textarea id="queryInput" rows="1" maxlength="500" placeholder="Hỏi bất kỳ điều gì về Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng..."></textarea>
+          <textarea id="queryInput" rows="1" maxlength="500"
+            placeholder="Hỏi bất kỳ điều gì về Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng..."></textarea>
           <div class="composer-footer">
             <div class="composer-controls">
               <div class="mode-pills" id="modePills" role="group" aria-label="Chế độ tìm kiếm">
@@ -840,11 +981,16 @@
               </select>
             </div>
             <button type="submit" class="send-btn" id="sendBtn" disabled title="Gửi (Enter)" aria-label="Gửi câu hỏi">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5" />
+                <polyline points="5 12 12 5 19 12" />
+              </svg>
             </button>
           </div>
         </form>
-        <div class="disclaimer">Trợ lý chỉ trả lời theo văn bản gốc trong kho dữ liệu và luôn đính kèm căn cứ Điều/Khoản.</div>
+        <div class="disclaimer">Trợ lý chỉ trả lời theo văn bản gốc trong kho dữ liệu và luôn đính kèm căn cứ
+          Điều/Khoản.</div>
       </div>
     </section>
   </div>
@@ -1058,7 +1204,7 @@
             await navigator.clipboard.writeText(msg.content);
             copyBtn.textContent = "Đã sao chép ✓";
             setTimeout(() => (copyBtn.textContent = "Sao chép"), 1600);
-          } catch {}
+          } catch { }
         });
         actions.appendChild(copyBtn);
 
@@ -1277,4 +1423,5 @@
     checkHealth();
   </script>
 </body>
+
 </html>
